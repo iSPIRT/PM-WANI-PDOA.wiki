@@ -5,9 +5,11 @@ Install system dependencies
 
 ```console
 sudo apt update
-sudo apt install -y sqlite3 libsqlite3-dev openssl libssl-dev postgresql postgresql-contrib
-sudo apt install -y gdal-bin libproj-dev libgeos-dev libspatialite-dev libsqlite3-mod-spatialite
+sudo apt install -y sqlite3 libsqlite3-dev openssl libssl-dev postgresql postgresql-contrib postgis
+sudo apt install -y gdal-bin libproj-dev libgeos-dev libspatialite-dev libsqlite3-mod-spatialite python3-pip npm libcairo2 pangocairo-1.0 libpango1.0-0 libpq-dev
 sudo apt install -y chromium
+sudo snap install docker
+sudo pip install virtualenv
 ```
 Fork and clone the forked repository:
 
@@ -25,7 +27,7 @@ docker-compose up -d redis
 Setup and activate a virtual-environment. (we'll be using virtualenv)
 
 ```console
-python -m virtualenv env
+python3 -m virtualenv env
 source env/bin/activate
 ```
 
@@ -36,13 +38,13 @@ pip install -U pip wheel setuptools
 
 Install development dependencies:
 
-Note: add ```postgis ```to ```requirements-test.txt```
+Note: add ```postgis ``` and ```psycopg2-binary``` and ``` python-dateutil ``` to ```requirements-test.txt```
 ```console
 pip install -e .
 pip install -r requirements-test.txt
 sudo npm install -g jshint stylelint
 ```
-Install WebDriver for Chromium for your browser version from https://chromedriver.chromium.org/home and Extract chromedriver to one of directories from your $PATH (example: ~/.local/bin/).
+Install WebDriver for Chromium for your browser version from [here](https://chromedriver.chromium.org/home) and Extract chromedriver to one of directories from your $PATH (example: ~/.local/bin/).
 
 Make sure Postgres is working
 ```console
@@ -125,7 +127,7 @@ cd openwisp-radius
 pip install -e .
 ```
 ## Integrate openwisp-radius with openwisp-controller
-Edit openwisp-controller/tests/settings.py
+Edit openwisp-controller/tests/openwisp2/settings.py
 ```
 @@ -27,11 +27,14 @@ INSTALLED_APPS = [
      'django.contrib.messages',
@@ -173,7 +175,7 @@ Edit openwisp-controller/tests/settings.py
  
  CORS_ORIGIN_ALLOW_ALL = True
 ```
-Edit openwisp-controller/tests/urls.py
+Edit openwisp-controller/tests/openwisp2/urls.py
 ```
 --- a/tests/openwisp2/urls.py
 +++ b/tests/openwisp2/urls.py
@@ -191,11 +193,10 @@ Edit openwisp-controller/tests/urls.py
  urlpatterns += staticfiles_urlpatterns()
 
 ```
-Edit openwisp-controller/tests/local_settings.py
+Edit openwisp-controller/tests/openwisp2/local_settings.py
 ```
 DATABASES = {
    'default': {
-       #'ENGINE': 'django.db.backends.postgresql_psycopg2',
        'ENGINE': 'django.contrib.gis.db.backends.postgis',
        'NAME': 'openwisp2',
        'USER': 'openwisp2',
@@ -235,10 +236,13 @@ Launch server
 
 ```
 ## Install Freeradius server
-sudo -s
-apt update
-apt install freeradius freeradius-rest
-apt install freeradius-postgresql
+`sudo -s`
+
+`apt update`
+
+`apt install freeradius freeradius-rest`
+
+`apt install freeradius-postgresql`
 
 ## Configure Freeradius
 
@@ -341,7 +345,7 @@ limit {
 }
 
 ```
-The file /etc/freeradius/mods-enabled/rest should look like this
+The file /etc/freeradius/3.0/mods-enabled/rest should look like this
 ```
 rest {
         tls {
